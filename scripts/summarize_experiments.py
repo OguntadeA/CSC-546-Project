@@ -142,10 +142,13 @@ import matplotlib.pyplot as plt
 
 root = Path(__file__).resolve().parents[1]
 
+# Include only the corrected scalability experiments
 scalability_files = sorted(
-    (root / "results" / "scalability").glob(
+    file
+    for file in (root / "results" / "scalability").glob(
         "*/scalability_summary.csv"
     )
+    if file.parent.name.startswith("20261201_")
 )
 
 if not scalability_files:
@@ -157,7 +160,6 @@ scalability = pd.concat(
     ignore_index=True
 )
 
-# For now, use the latest run at each size.
 # single-run measurements
 scalability = (
     scalability
@@ -236,3 +238,59 @@ print(
 )
 
 print("\nScalability graphs saved to:", figures_dir)
+
+
+# Multi-seed accuracy graphs
+
+
+# Read our accuracy results from 10 different seeds
+multiseed_file = project_root / "results" / "multiseed_evaluation.csv"
+multiseed = pd.read_csv(multiseed_file)
+
+# Calculate average precision and recall for each configuration
+accuracy_summary = (
+    multiseed.groupby(["permutations", "rows_per_band"])
+    .agg(
+        precision=("precision", "mean"),
+        recall=("recall", "mean")
+    )
+    .reset_index()
+)
+
+# Create labels for our five configurations
+accuracy_summary["configuration"] = (
+    accuracy_summary["permutations"].astype(str)
+    + " / "
+    + accuracy_summary["rows_per_band"].astype(str)
+)
+
+# Save the graphs alongside our existing scalability figures
+figures_dir = project_root / "results" / "figures"
+figures_dir.mkdir(parents=True, exist_ok=True)
+
+# Create precision and recall graphs
+graphs = [
+    ("precision", "Candidate Precision", "multiseed_precision.png"),
+    ("recall", "Recall", "multiseed_recall.png")
+]
+
+for metric, title, filename in graphs:
+    plt.figure(figsize=(9, 5))
+
+    plt.bar(
+        accuracy_summary["configuration"],
+        accuracy_summary[metric] * 100
+    )
+
+    plt.title(title + " Across 10 MinHash Seeds")
+    plt.xlabel("Permutations / Rows per Band")
+    plt.ylabel(title + " (%)")
+    plt.ylim(0, 105)
+
+    plt.tight_layout()
+    plt.savefig(figures_dir / filename, dpi=300)
+    plt.close()
+
+print("\nMULTI-SEED ACCURACY RESULTS")
+print(accuracy_summary.to_string(index=False))
+print("\nUpdated accuracy graphs saved to:", figures_dir)

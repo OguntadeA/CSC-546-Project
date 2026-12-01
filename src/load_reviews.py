@@ -34,7 +34,8 @@ def load_amazon_reviews(project_root, num_reviews=1000):
             text = clean_text(review.get("text", ""))
 
             # Skip empty reviews
-            if not text:
+            # Skip reviews that cannot produce two-word shingles
+            if len(text.split()) < 2:
                 continue
 
             reviews.append({

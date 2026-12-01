@@ -1,0 +1,2 @@
+reviews,permutations,rows_per_band,possible_pairs,candidate_pairs,verified_pairs,comparison_reduction_percent,loading_time,shingling_time,minhash_time,lsh_time,verification_time,total_time,max_observed_rss_mb
+1000,128,8,499500,40,38,99.991991991992,0.3483446999998705,0.15983589999996184,8.317226299999675,0.652666699999827,0.013908900000387803,9.50136669999847,97.08984375
